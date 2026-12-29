@@ -5,12 +5,13 @@
 | 01–07 | 2026-12-28 | Parts staging, assembly & wiring | Confirmed | Hardware assembled in Corsair case (3 fans) |
 | 08 | 2026-12-28 | First power-on & POST | Confirmed | Resolved Issue #001 & #002; booted to existing OS |
 | 09 | 2026-12-28 | Existing data review & backup | Confirmed | Old files backed up to separate USB and set aside |
-| 10 | 2026-12-28 | BIOS/UEFI baseline check | Pending | Waiting on #11 drive wipe |
-| 11 | 2026-12-28 | Drive wipe (WD Blue 1 TB SSD) | In progress | Windows 10 Reset with **Clean data** enabled |
+| 10 | 2026-12-28 | BIOS/UEFI baseline check | Confirmed | Booted Gigabyte `F12` boot menu; launched Proxmox USB via **Partition 2** (EFI) |
+| 11 | 2026-12-28 | Drive wipe (WD Blue 1 TB SSD) | Confirmed | Windows 10 Reset finished to Setup; bypassed for Proxmox VE install |
 | 12 | 2026-12-28 | Hypervisor selection | Confirmed | Proxmox VE `9.3-1` (bare-metal Type 1) |
 | 13 | 2026-12-28 | Installer USB creation | Confirmed | SHA256 verified; flashed in DD mode via Rufus `4.16.2445` |
 | 14 | 2026-12-28 | GitHub repo initialization | Confirmed | `santana-io/personal-homelab` with `README.md` and `.gitignore` |
-
+| 15 | 2026-12-28 | Proxmox VE 9.3-1 installation | Confirmed | Installed to WD Blue 1 TB M.2 SATA SSD (`ext4`) with wired Ethernet connected |
+| 16 | 2026-12-28 | Relocation & Web UI check | Confirmed | Safe shutdown (`shutdown -h now`), moved to Quantum Fiber LAN, verified Web UI at `https://<PROXMOX_IP>:8006/` |
 ## Troubleshooting Issues
 
 ### Issue #001 — No Power on First Press
@@ -27,3 +28,17 @@
 * **Status:** Expected Behavior
 * **Observation:** Windows displayed two unreadable partitions (`D:` and `E:`) after DD-mode flashing.
 * **Explanation:** Proxmox uses Linux filesystems that Windows cannot natively read. Do not format the drive.
+### Issue #004 — Windows 10 Reset Blank Screen / Perceived Stall
+* **Status:** Resolved
+* **Root Cause:** Display stayed dark during the background "Clean data" overwrite and reboot handoff.
+* **Fix:** Allowed the transition to finish; Windows Setup eventually loaded, confirming the wipe completed, then bypassed it to install Proxmox VE 9.3-1.
+
+### Issue #005 — PC Booted to Windows Instead of USB
+* **Status:** Resolved
+* **Root Cause:** Windows Boot Manager had priority over the USB installer in BIOS/UEFI.
+* **Fix:** Used the one-time Gigabyte `F12` Boot Menu and selected **Partition 2** (the UEFI EFI partition created by DD-mode flashing).
+
+### Issue #006 — Missing Network Link in Proxmox Installer
+* **Status:** Resolved
+* **Root Cause:** Ethernet cable had not yet been connected to the rear LAN port during the initial installer run.
+* **Fix:** Connected wired Ethernet to the motherboard LAN port and restarted the installer so network settings configured cleanly.
