@@ -12,6 +12,7 @@
 | 14 | 2026-12-28 | GitHub repo initialization | Confirmed | `santana-io/personal-homelab` with `README.md` and `.gitignore` |
 | 15 | 2026-12-28 | Proxmox VE 9.3-1 installation | Confirmed | Installed to WD Blue 1 TB M.2 SATA SSD (`ext4`) with wired Ethernet connected |
 | 16 | 2026-12-28 | Relocation & Web UI check | Confirmed | Safe shutdown (`shutdown -h now`), moved to Quantum Fiber LAN, verified Web UI at `https://<PROXMOX_IP>:8006/` |
+| 17 | 2026-12-28 | Repo switch, initial upgrade & reboot | Confirmed | Disabled Enterprise repos (`pve-enterprise`, `ceph`), enabled `pve-no-subscription`, ran `apt-get update` (`TASK OK`), upgraded 28 packages, rebooted `pve` and verified ~2 min uptime |
 
 ## Troubleshooting Issues
 
@@ -44,3 +45,8 @@
 * **Status:** Resolved
 * **Root Cause:** Ethernet cable had not yet been connected to the rear LAN port during the initial installer run.
 * **Fix:** Connected wired Ethernet to the motherboard LAN port and restarted the installer so network settings configured cleanly.
+
+### Issue #007 — `Update package database` Error on Fresh Install
+- **Status:** Resolved
+- **Root Cause:** Paid Enterprise repositories (`pve-enterprise.sources` and `ceph.sources`) are enabled by default without a subscription key.
+- **Fix:** Disabled both Enterprise repos, added the free `pve-no-subscription` repository, refreshed the package database (`TASK OK`), and completed the initial upgrade and reboot.
