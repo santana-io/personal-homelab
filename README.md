@@ -35,7 +35,7 @@ A hands-on, documented HomeLab built from repurposed PC hardware to practice sys
 
 ## Build & Troubleshooting Log
 
-See the full chronological build table and issue log (`#001`–`#006`+) in [`docs/build-log.md`](docs/build-log.md).
+See the full chronological build table and issue log (`#001`–`#007`+) in [`docs/build-log.md`](docs/build-log.md).
 
 ## Security & Redaction Policy
 
