@@ -12,6 +12,7 @@
 | 14 | 2026-12-28 | GitHub repo initialization | Confirmed | `santana-io/personal-homelab` with `README.md` and `.gitignore` |
 | 15 | 2026-12-28 | Proxmox VE 9.3-1 installation | Confirmed | Installed to WD Blue 1 TB M.2 SATA SSD (`ext4`) with wired Ethernet connected |
 | 16 | 2026-12-28 | Relocation & Web UI check | Confirmed | Safe shutdown (`shutdown -h now`), moved to Quantum Fiber LAN, verified Web UI at `https://<PROXMOX_IP>:8006/` |
+
 ## Troubleshooting Issues
 
 ### Issue #001 — No Power on First Press
@@ -28,6 +29,7 @@
 * **Status:** Expected Behavior
 * **Observation:** Windows displayed two unreadable partitions (`D:` and `E:`) after DD-mode flashing.
 * **Explanation:** Proxmox uses Linux filesystems that Windows cannot natively read. Do not format the drive.
+
 ### Issue #004 — Windows 10 Reset Blank Screen / Perceived Stall
 * **Status:** Resolved
 * **Root Cause:** Display stayed dark during the background "Clean data" overwrite and reboot handoff.
