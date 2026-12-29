@@ -1,0 +1,15 @@
+# Local secrets & credentials
+*.env
+*.key
+*.pem
+*secret*
+*password*
+
+# Unredacted local exports & backups
+*.bak
+*.backup
+*.log
+
+# OS clutter
+.DS_Store
+Thumbs.db
