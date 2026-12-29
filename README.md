@@ -4,14 +4,15 @@ A hands-on, documented HomeLab built from repurposed PC hardware to practice sys
 
 ## Status
 
-* **Current Stage:** Hypervisor Installed (**Proxmox VE `9.3-1`**)
+## Status
+
+* **Current Stage:** Hypervisor Updated & Online (**Proxmox VE `9.3-1`**, `pve-no-subscription` repo configured)
 
 ## Planned Next Milestones
 
-1. **Post-install cleanup:** Disable the paid Enterprise repository, enable the free `No-Subscription` repository, and run initial updates.
-2. **Baseline hardening:** Configure key-based **SSH** access (`ed25519`, password authentication disabled).
-3. **Project #1 — Media Server:** Deploy **Jellyfin** with RTX 2060 hardware transcoding and per-user family profiles.
-4. **Project #2 — Identity & Systems Lab:** Build a local **Windows Server / Active Directory** environment (AD DS, DNS, OUs, GPOs, PowerShell automation).
+1. **Baseline hardening:** Configure key-based **SSH** access (`ed25519`, password authentication disabled).
+2. **Project #1 — Media Server:** Deploy **Jellyfin** with RTX 2060 hardware transcoding and per-user family profiles.
+3. **Project #2 — Identity & Systems Lab:** Build a local **Windows Server / Active Directory** environment (AD DS, DNS, OUs, GPOs, PowerShell automation).
 
 ## Hardware Baseline
 
