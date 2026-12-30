@@ -14,6 +14,7 @@
 | 16 | 2026-12-28 | Relocation & Web UI check | Confirmed | Safe shutdown (`shutdown -h now`), moved to Quantum Fiber LAN, verified Web UI at `https://<PROXMOX_IP>:8006/` |
 | 17 | 2026-12-28 | Repo switch, initial upgrade & reboot | Confirmed | Disabled Enterprise repos (`pve-enterprise`, `ceph`), enabled `pve-no-subscription`, ran `apt-get update` (`TASK OK`), upgraded 28 packages, rebooted `pve` and verified ~2 min uptime |
 | 18 | 2026-12-29 | Hardware build photos uploaded | Confirmed | Sanitized serial/barcode stickers, uploaded renamed photos to `images/`, and embedded them in `docs/build-log.md` |
+| 19 | 2026-12-29 | SSH key-only hardening & client alias | Confirmed | Ed25519 key auth enabled, password login disabled via `00-homelab-hardening.conf`, `ssh homelab` alias verified – [details](#ssh-key-only-hardening-2026-12-29) |
 
 ## Troubleshooting Issues
 
@@ -86,3 +87,20 @@
 
 **10 — Final fastening with AMD stock cooler & M.2 visible**
 ![Final fastening with AMD stock cooler and M.2 SSD installed](../images/10-cooler-and-board-final-fastening.jpg)
+
+##Security Hardening
+### SSH Key-Only Hardening (2026-12-29)
+
+- **Client key generation:** Generated an Ed25519 key pair on the Windows workstation (`~/.ssh/id_ed25519_homelab`); stored the key passphrase separately from the Proxmox `root` password in Bitwarden.
+- **Authorized keys deployment:** Appended the `.pub` public key to `/etc/pve/priv/authorized_keys` (Proxmox's cluster-synced root key file), leaving the existing internal `ssh-rsa` entry intact. Verified key-only login using `-o PreferredAuthentications=publickey`.
+- **Config backup & precedence check:** Backed up `/etc/ssh/sshd_config` to `/etc/ssh/sshd_config.bak` and confirmed `Include /etc/ssh/sshd_config.d/*.conf` (line 12) loads ahead of `PermitRootLogin yes` (line 33) and `KbdInteractiveAuthentication no` (line 64).
+- **Hardening drop-in:** Created `/etc/ssh/sshd_config.d/00-homelab-hardening.conf`:
+  - `PermitRootLogin prohibit-password` (`sshd -T` displays the synonym `without-password`)
+  - `PasswordAuthentication no`
+  - `KbdInteractiveAuthentication no`
+  - `PubkeyAuthentication yes`
+- **Validation & reload:** Confirmed clean syntax with `sshd -t`, verified effective settings with `sshd -T`, and ran `systemctl reload ssh` while keeping an active fallback session open.
+- **Post-reload verification:**
+  - `ssh -o PubkeyAuthentication=no root@<PROXMOX_IP>` rejected immediately with `Permission denied (publickey)` and no password prompt.
+  - `ssh -i ~/.ssh/id_ed25519_homelab -o PreferredAuthentications=publickey root@<PROXMOX_IP>` succeeded and opened `root@pve:~#`.
+- **Client note:** Proxmox `root` password remains active for Web UI (`:8006`) and physical console access only.
