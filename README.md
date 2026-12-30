@@ -4,8 +4,6 @@ A hands-on, documented HomeLab built from repurposed PC hardware to practice sys
 
 ## Status
 
-## Status
-
 * **Current Stage:** Hypervisor Updated & Online (**Proxmox VE `9.3-1`**, `pve-no-subscription` repo configured)
 
 ## Planned Next Milestones
