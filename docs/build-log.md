@@ -2,7 +2,7 @@
 
 | # | Date | Step | Status | Notes |
 | :- | :--- | :--- | :--- | :--- |
-| 01–07 | 2026-12-28 | Parts staging, assembly & wiring | Confirmed | Hardware assembled in Corsair case (3 fans) |
+| 01–07 | 2026-12-28 | Parts staging, assembly & wiring | Confirmed | Hardware assembled in Corsair case (3 fans) — [see photos](#hardware-build-photos) |
 | 08 | 2026-12-28 | First power-on & POST | Confirmed | Resolved Issue #001 & #002; booted to existing OS |
 | 09 | 2026-12-28 | Existing data review & backup | Confirmed | Old files backed up to separate USB and set aside |
 | 10 | 2026-12-28 | BIOS/UEFI baseline check | Confirmed | Booted Gigabyte `F12` boot menu; launched Proxmox USB via **Partition 2** (EFI) |
@@ -13,6 +13,7 @@
 | 15 | 2026-12-28 | Proxmox VE 9.3-1 installation | Confirmed | Installed to WD Blue 1 TB M.2 SATA SSD (`ext4`) with wired Ethernet connected |
 | 16 | 2026-12-28 | Relocation & Web UI check | Confirmed | Safe shutdown (`shutdown -h now`), moved to Quantum Fiber LAN, verified Web UI at `https://<PROXMOX_IP>:8006/` |
 | 17 | 2026-12-28 | Repo switch, initial upgrade & reboot | Confirmed | Disabled Enterprise repos (`pve-enterprise`, `ceph`), enabled `pve-no-subscription`, ran `apt-get update` (`TASK OK`), upgraded 28 packages, rebooted `pve` and verified ~2 min uptime |
+| 18 | 2026-12-29 | Hardware build photos uploaded | Confirmed | Sanitized serial/barcode stickers, uploaded renamed photos to `images/`, and embedded them in `docs/build-log.md` |
 
 ## Troubleshooting Issues
 
@@ -50,3 +51,38 @@
 - **Status:** Resolved
 - **Root Cause:** Paid Enterprise repositories (`pve-enterprise.sources` and `ceph.sources`) are enabled by default without a subscription key.
 - **Fix:** Disabled both Enterprise repos, added the free `pve-no-subscription` repository, refreshed the package database (`TASK OK`), and completed the initial upgrade and reboot.
+
+## Hardware Build Photos
+
+**01 — Staged parts & Corsair case**
+![Staged homelab parts and Corsair case](../images/01-staged-parts-and-case.jpg)
+
+**02 — Empty Corsair chassis & intake fans**
+![Empty Corsair case showing three intake fans](../images/02-corsair-case-empty-chassis.jpg)
+
+**03 — Motherboard unboxing (Gigabyte X570 AORUS ELITE WIFI)**
+![Gigabyte X570 AORUS ELITE WIFI motherboard in anti-static bag](../images/03-x570-aorus-elite-wifi-unboxing.jpg)
+
+**04 — CPU seated in AM4 socket (AMD Ryzen 5 3600)**
+![AMD Ryzen 5 3600 seated in AM4 socket](../images/04-ryzen-5-3600-cpu-socket.jpg)
+
+**05 — CPU & WD Blue M.2 SSD installed (sanitized)**
+![X570 motherboard with Ryzen 5 3600 and WD Blue M.2 SSD installed](../images/05-x570-cpu-m2-ssd-installed.jpg)
+
+**05b — WD Blue 1 TB SATA M.2 SSD close-up (sanitized)**
+![Close-up of WD Blue 1 TB SATA M.2 SSD](../images/05b-wd-blue-1tb-m2-ssd-closeup.jpg)
+
+**06 — DDR4 RAM (Corsair Vengeance LPX)**
+![Corsair Vengeance LPX DDR4 RAM sticks](../images/06-corsair-vengeance-lpx-ddr4-ram.jpg)
+
+**07 — GPU staged (Gigabyte RTX 2060 OC 6 GB)**
+![Gigabyte RTX 2060 OC 6 GB in anti-static bag](../images/07-gigabyte-rtx-2060-oc-6gb-labeled.jpg)
+
+**08 — Aligning motherboard inside case**
+![Aligning X570 motherboard inside Corsair case](../images/08-motherboard-case-alignment.jpg)
+
+**09 — Securing motherboard to standoffs**
+![Securing motherboard to case standoffs](../images/09-motherboard-standoff-screw-install.jpg)
+
+**10 — Final fastening with AMD stock cooler & M.2 visible**
+![Final fastening with AMD stock cooler and M.2 SSD installed](../images/10-cooler-and-board-final-fastening.jpg)
