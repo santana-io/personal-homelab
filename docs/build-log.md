@@ -11,47 +11,58 @@
 | 13 | 2026-12-28 | Installer USB creation | Confirmed | SHA256 verified; flashed in DD mode via Rufus `4.16.2445` |
 | 14 | 2026-12-28 | GitHub repo initialization | Confirmed | `santana-io/personal-homelab` with `README.md` and `.gitignore` |
 | 15 | 2026-12-28 | Proxmox VE 9.3-1 installation | Confirmed | Installed to WD Blue 1 TB M.2 SATA SSD (`ext4`) with wired Ethernet connected |
-| 16 | 2026-12-28 | Relocation & Web UI check | Confirmed | Safe shutdown (`shutdown -h now`), moved to Quantum Fiber LAN, verified Web UI at `https://<PROXMOX_IP>:8006/` |
+| 16 | 2026-12-28 | Relocation & Web UI check | Confirmed | Safe shutdown (`shutdown -h now`), moved to Quantum Fiber LAN, verified Web UI at `https://192.168.1.22:8006/` |
 | 17 | 2026-12-28 | Repo switch, initial upgrade & reboot | Confirmed | Disabled Enterprise repos (`pve-enterprise`, `ceph`), enabled `pve-no-subscription`, ran `apt-get update` (`TASK OK`), upgraded 28 packages, rebooted `pve` and verified ~2 min uptime |
 | 18 | 2026-12-29 | Hardware build photos uploaded | Confirmed | Sanitized serial/barcode stickers, uploaded renamed photos to `images/`, and embedded them in `docs/build-log.md` |
-| 19 | 2026-12-29 | SSH key-only hardening & client alias | Confirmed | Ed25519 key auth enabled, password login disabled via `00-homelab-hardening.conf`, `ssh homelab` alias verified – [details](#ssh-key-only-hardening-2026-12-29) |
+| 19 | 2026-12-29 | SSH key-only hardening & client alias | Confirmed | Ed25519 key auth enabled, password login disabled via `00-homelab-hardening.conf`, `ssh homelab` alias verified — [details](#ssh-key-only-hardening-2026-12-29) |
+| 20 | 2027-01-01 | Non-root `sudo` user & root SSH disabled | Confirmed | Created non-root user `paul` with `sudo`, copied Ed25519 key, set `PermitRootLogin no`, updated `ssh homelab` alias — [details](#non-root-admin-user--disabled-root-ssh-2027-01-01) |
 
 ## Troubleshooting Issues
 
 ### Issue #001 — No Power on First Press
-* **Status:** Resolved
-* **Root Cause:** The 10-pin PSU-side split of the modular 24-pin ATX cable was unplugged and hidden under adjacent cables in low lighting.
-* **Fix:** Seated the 10-pin plug flush into the MSI MAG A650GL; power restored.
+- **Status:** Resolved
+- **Root Cause:** The 10-pin PSU-side split of the modular 24-pin ATX cable was unplugged and hidden under adjacent cables in low lighting.
+- **Fix:** Seated the 10-pin plug flush into the MSI MAG A650GL; power restored.
 
 ### Issue #002 — No Video Output on Boot
-* **Status:** Resolved
-* **Root Cause:** HDMI cable was plugged into the motherboard I/O on a Ryzen 5 3600 (no integrated graphics).
-* **Fix:** Moved HDMI to the Gigabyte RTX 2060 OC 6 GB; display restored.
+- **Status:** Resolved
+- **Root Cause:** HDMI cable was plugged into the motherboard I/O on a Ryzen 5 3600 (no integrated graphics).
+- **Fix:** Moved HDMI to the Gigabyte RTX 2060 OC 6 GB; display restored.
 
 ### Issue #003 — Unrecognized USB Filesystem in Windows
-* **Status:** Expected Behavior
-* **Observation:** Windows displayed two unreadable partitions (`D:` and `E:`) after DD-mode flashing.
-* **Explanation:** Proxmox uses Linux filesystems that Windows cannot natively read. Do not format the drive.
+- **Status:** Expected Behavior
+- **Observation:** Windows displayed two unreadable partitions (`D:` and `E:`) after DD-mode flashing.
+- **Explanation:** Proxmox uses Linux filesystems that Windows cannot natively read. Do not format the drive.
 
 ### Issue #004 — Windows 10 Reset Blank Screen / Perceived Stall
-* **Status:** Resolved
-* **Root Cause:** Display stayed dark during the background "Clean data" overwrite and reboot handoff.
-* **Fix:** Allowed the transition to finish; Windows Setup eventually loaded, confirming the wipe completed, then bypassed it to install Proxmox VE 9.3-1.
+- **Status:** Resolved
+- **Root Cause:** Display stayed dark during the background "Clean data" overwrite and reboot handoff.
+- **Fix:** Allowed the transition to finish; Windows Setup eventually loaded, confirming the wipe completed, then bypassed it to install Proxmox VE 9.3-1.
 
 ### Issue #005 — PC Booted to Windows Instead of USB
-* **Status:** Resolved
-* **Root Cause:** Windows Boot Manager had priority over the USB installer in BIOS/UEFI.
-* **Fix:** Used the one-time Gigabyte `F12` Boot Menu and selected **Partition 2** (the UEFI EFI partition created by DD-mode flashing).
+- **Status:** Resolved
+- **Root Cause:** Windows Boot Manager had priority over the USB installer in BIOS/UEFI.
+- **Fix:** Used the one-time Gigabyte `F12` Boot Menu and selected **Partition 2** (the UEFI EFI partition created by DD-mode flashing).
 
 ### Issue #006 — Missing Network Link in Proxmox Installer
-* **Status:** Resolved
-* **Root Cause:** Ethernet cable had not yet been connected to the rear LAN port during the initial installer run.
-* **Fix:** Connected wired Ethernet to the motherboard LAN port and restarted the installer so network settings configured cleanly.
+- **Status:** Resolved
+- **Root Cause:** Ethernet cable had not yet been connected to the rear LAN port during the initial installer run.
+- **Fix:** Connected wired Ethernet to the motherboard LAN port and restarted the installer so network settings configured cleanly.
 
 ### Issue #007 — `Update package database` Error on Fresh Install
 - **Status:** Resolved
 - **Root Cause:** Paid Enterprise repositories (`pve-enterprise.sources` and `ceph.sources`) are enabled by default without a subscription key.
 - **Fix:** Disabled both Enterprise repos, added the free `pve-no-subscription` repository, refreshed the package database (`TASK OK`), and completed the initial upgrade and reboot.
+
+### Issue #008 — SSH Command Failed When Including Web UI Port (`:8006`)
+- **Status:** Resolved
+- **Root Cause:** Appended `:8006` (the Proxmox Web UI port) to the SSH destination address (`paul@192.168.1.22:8006`), causing hostname resolution to fail.
+- **Fix:** Removed `:8006` so SSH connected over default port `22`.
+
+### Issue #009 — Root Block Test Run Inside Remote Shell
+- **Status:** Resolved
+- **Root Cause:** Executed the `ssh -i ~/.ssh/id_ed25519_homelab root@192.168.1.22` verification command while still logged into `paul@pve:~$` instead of the Windows workstation, where the private key lives.
+- **Fix:** Cancelled the prompt, switched to a local Windows PowerShell window, and re-ran the test to confirm `Permission denied (publickey)`.
 
 ## Hardware Build Photos
 
@@ -88,7 +99,8 @@
 **10 — Final fastening with AMD stock cooler & M.2 visible**
 ![Final fastening with AMD stock cooler and M.2 SSD installed](../images/10-cooler-and-board-final-fastening.jpg)
 
-##Security Hardening
+## Security Hardening
+
 ### SSH Key-Only Hardening (2026-12-29)
 
 - **Client key generation:** Generated an Ed25519 key pair on the Windows workstation (`~/.ssh/id_ed25519_homelab`); stored the key passphrase separately from the Proxmox `root` password in Bitwarden.
@@ -101,6 +113,17 @@
   - `PubkeyAuthentication yes`
 - **Validation & reload:** Confirmed clean syntax with `sshd -t`, verified effective settings with `sshd -T`, and ran `systemctl reload ssh` while keeping an active fallback session open.
 - **Post-reload verification:**
-  - `ssh -o PubkeyAuthentication=no root@<PROXMOX_IP>` rejected immediately with `Permission denied (publickey)` and no password prompt.
-  - `ssh -i ~/.ssh/id_ed25519_homelab -o PreferredAuthentications=publickey root@<PROXMOX_IP>` succeeded and opened `root@pve:~#`.
+  - `ssh -o PubkeyAuthentication=no root@192.168.1.22` rejected immediately with `Permission denied (publickey)` and no password prompt.
+  - `ssh -i ~/.ssh/id_ed25519_homelab -o PreferredAuthentications=publickey root@192.168.1.22` succeeded and opened `root@pve:~#`.
 - **Client note:** Proxmox `root` password remains active for Web UI (`:8006`) and physical console access only.
+
+### Non-Root Admin User & Disabled Root SSH (2027-01-01)
+
+- **User creation:** Created standard Linux user `paul` on Proxmox (`adduser paul`) and saved the local account password in Bitwarden for `sudo` elevation.
+- **`sudo` setup:** Installed `sudo` (`1.9.16p2-3+deb13u9`, not included on the base Debian/Proxmox install) via `apt install -y sudo`, added `paul` to the `sudo` group (`usermod -aG sudo paul`), and confirmed with `groups paul` (`paul : paul sudo users`).
+- **Authorized keys deployment:** Copied the existing Ed25519 public key into `/home/paul/.ssh/authorized_keys` and enforced strict ownership and permissions (`chown -R paul:paul /home/paul/.ssh`, `chmod 700 /home/paul/.ssh`, `chmod 600 /home/paul/.ssh/authorized_keys`).
+- **Pre-lockout verification:** Opened a second Windows PowerShell session (keeping the original `root@pve:~#` session open as a fallback), logged in as `paul@192.168.1.22`, and verified `sudo whoami` returned `root`.
+- **Hardening drop-in update:** Updated `/etc/ssh/sshd_config.d/00-homelab-hardening.conf` to set `PermitRootLogin no`, validated syntax with `sudo sshd -t`, confirmed effective config with `sudo sshd -T | grep -i permitrootlogin` (`permitrootlogin no`), and ran `sudo systemctl reload ssh`.
+- **Post-reload verification:** Confirmed direct `root` SSH login is rejected with `Permission denied (publickey)` from Windows PowerShell.
+- **Client alias update:** Updated `~/.ssh/config` on Windows so `Host homelab` now connects as `User paul`; verified `ssh homelab` opens `paul@pve:~$`.
+- **Recovery access:** `root@pam` remains available via the Proxmox Web UI (`https://192.168.1.22:8006/`) and physical console; elevated host tasks over SSH now run via `sudo` or `sudo -i`.
