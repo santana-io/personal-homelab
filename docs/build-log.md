@@ -16,6 +16,8 @@
 | 18 | 2026-12-29 | Hardware build photos uploaded | Confirmed | Sanitized serial/barcode stickers, uploaded renamed photos to `images/`, and embedded them in `docs/build-log.md` |
 | 19 | 2026-12-29 | SSH key-only hardening & client alias | Confirmed | Ed25519 key auth enabled, password login disabled via `00-homelab-hardening.conf`, `ssh homelab` alias verified — [details](#ssh-key-only-hardening-2026-12-29) |
 | 20 | 2027-01-01 | Non-root `sudo` user & root SSH disabled | Confirmed | Created non-root user `paul` with `sudo`, copied Ed25519 key, set `PermitRootLogin no`, updated `ssh homelab` alias — [details](#non-root-admin-user--disabled-root-ssh-2027-01-01) |
+| 21 | 2027-01-01 | NVIDIA host driver & LXC GPU passthrough | Confirmed | Installed NVIDIA `620.85.02` w/ DKMS on host, configured `nvidia_uvm` + `udev` persistence, created unprivileged Debian 13 LXC (`CT 100`) w/ `--dev0`–`--dev5` (`mode=0666`) — [details](#jellyfin-media-server--rtx-2060-gpu-passthrough-2027-01-01) |
+| 22 | 2027-01-01 | Jellyfin deployment & NVENC verification | Confirmed | Installed Jellyfin via official Debian 13 APT repo (`http://192.168.1.38:8096`), created `/srv/media/{movies,shows,music,books}`, configured family profiles, verified `h264_nvenc` at `5.42x` speed — [details](#jellyfin-media-server--rtx-2060-gpu-passthrough-2027-01-01) |
 
 ## Troubleshooting Issues
 
@@ -63,6 +65,16 @@
 - **Status:** Resolved
 - **Root Cause:** Executed the `ssh -i ~/.ssh/id_ed25519_homelab root@192.168.1.22` verification command while still logged into `paul@pve:~$` instead of the Windows workstation, where the private key lives.
 - **Fix:** Cancelled the prompt, switched to a local Windows PowerShell window, and re-ran the test to confirm `Permission denied (publickey)`.
+
+### Issue #010 — `dkms: command not found` as Non-Root User
+- **Status:** Resolved
+- **Root Cause:** `/usr/sbin` is not included in a standard non-root user's `$PATH` on Debian, preventing `dkms status` from resolving without elevation.
+- **Fix:** Ran `sudo dkms status`, confirming `nvidia/620.85.02, 7.0.14-37-pve, x86_64: installed`.
+
+### Issue #011 — Restricted LXC GPU Device Permissions (`0660`)
+- **Status:** Resolved
+- **Root Cause:** Proxmox `--dev[n]` device passthrough defaults to `crw-rw----` (`root:root`) inside the container, which blocks the non-root `jellyfin` service account from accessing NVENC/CUDA.
+- **Fix:** Stopped `CT 100`, updated `--dev0` through `--dev5` with `,mode=0666`, restarted the container, and verified `crw-rw-rw-` permissions plus non-root GPU access via `su -s /bin/bash jellyfin -c "nvidia-smi -L"`.
 
 ## Hardware Build Photos
 
@@ -127,3 +139,18 @@
 - **Post-reload verification:** Confirmed direct `root` SSH login is rejected with `Permission denied (publickey)` from Windows PowerShell.
 - **Client alias update:** Updated `~/.ssh/config` on Windows so `Host homelab` now connects as `User paul`; verified `ssh homelab` opens `paul@pve:~$`.
 - **Recovery access:** `root@pam` remains available via the Proxmox Web UI (`https://192.168.1.22:8006/`) and physical console; elevated host tasks over SSH now run via `sudo` or `sudo -i`.
+
+## Services & Projects
+
+### Jellyfin Media Server & RTX 2060 GPU Passthrough (2027-01-01)
+
+- **Host GPU driver:** Blacklisted `nouveau` and installed official NVIDIA Production driver `620.85.02` (CUDA `13.5`) on Proxmox VE `9.3-1` (kernel `7.0.14-37-pve`) with DKMS registration (`nvidia/620.85.02: installed`) for automatic rebuilds across kernel upgrades.
+- **Boot persistence:** Configured `/etc/modules-load.d/nvidia.conf` (`nvidia`, `nvidia_uvm`, `nvidia_drm`) and `/etc/udev/rules.d/70-nvidia.rules` to initialize GPU device nodes automatically on headless boots.
+- **Container architecture:** Created unprivileged Debian 13 (`trixie`) LXC `CT 100` (`jellyfin`, 4 vCPUs, 4 GB RAM, 512 MB swap, 250 GB thin-provisioned rootfs on `local-lvm`, `nesting=1`, `onboot=1`, LAN IP `192.168.1.38`).
+- **Native GPU passthrough:** Mapped all six RTX 2060 character devices (`/dev/nvidia0`, `/dev/nvidiactl`, `/dev/nvidia-uvm`, `/dev/nvidia-uvm-tools`, `/dev/nvidia-caps/nvidia-cap1`, `/dev/nvidia-caps/nvidia-cap2`) into `CT 100` with `mode=0666`, and installed matching `620.85.02` user-space libraries inside the container using `--no-kernel-module`.
+- **Jellyfin installation & libraries:** Added Jellyfin's signed DEB822 APT repository (`trixie`), installed `jellyfin` + `jellyfin-ffmpeg`, created `/srv/media/{movies,shows,music,books}` owned by `jellyfin:jellyfin` (`755`), and kept UPnP / automatic port mapping disabled for LAN-only privacy.
+- **NVENC & family profiles:** Enabled **Nvidia NVENC** hardware acceleration with Turing-supported codecs (`H264`, `HEVC`, `MPEG2`, `VC1`, `VP8`, `VP9`, `HEVC 10bit`) and configured separate admin and family user profiles.
+- **Verification:**
+  - `sudo pct exec 100 -- nvidia-smi` confirmed RTX 2060 visibility (`620.85.02`, 6144 MiB VRAM) inside `CT 100`.
+  - `su -s /bin/bash jellyfin -c "nvidia-smi -L"` confirmed non-root service access to `GPU 0: NVIDIA GeForce RTX 2060`.
+  - `su -s /bin/bash jellyfin -c "/usr/lib/jellyfin-ffmpeg/ffmpeg -hide_banner -f lavfi -i testsrc=duration=5:size=1920x1080:rate=30 -c:v h264_nvenc -f null -"` encoded 150 frames of 1080p video via `h264_nvenc` in `0.90s` (`speed=5.42x`).
